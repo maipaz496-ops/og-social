@@ -18,7 +18,7 @@
    Interruptor: poné  BUNNY_ENABLED = false  para volver a Supabase en todo. */
 
 const OG_BUNNY_CONFIG = {
- BUNNY_ENABLED: true,
+ BUNNY_ENABLED: !OG_LOCAL,
  FUNCTION_NAME: 'bunny-upload',
  TIMEOUT_MS: 120000,
  RETRY_AFTER_MS: 5 * 60 * 1000   // si Bunny no está configurado, no se vuelve a intentar durante este tiempo
