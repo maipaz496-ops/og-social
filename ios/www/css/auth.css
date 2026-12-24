@@ -1,0 +1,134 @@
+/* ------------------------------------------------------------------------- */
+/* Splash y Bienvenida / Autenticación                                      */
+/* ------------------------------------------------------------------------- */
+#appSplashScreen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-main);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  opacity: 1;
+  visibility: visible;
+  will-change: opacity;
+}
+#appSplashScreen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+.splash-logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: splashPulse 1.2s ease-in-out infinite alternate;
+}
+.splash-logo { font-size: 56px; font-weight: 700; letter-spacing: -0.06em; color: var(--text-primary); }
+.splash-logo span { color: var(--accent-blue); }
+
+#authWelcomeOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-main);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40px 24px calc(env(safe-area-inset-bottom) + 30px) 24px;
+  text-align: center;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#authWelcomeOverlay.visible { opacity: 1; visibility: visible; pointer-events: auto; }
+.auth-brand-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  max-width: 380px;
+}
+.auth-logo { font-size: 48px; font-weight: 700; letter-spacing: -0.05em; color: var(--text-primary); margin-bottom: 8px; }
+.auth-logo span { color: var(--accent-blue); }
+.auth-tagline { font-size: 14.5px; color: var(--text-secondary); margin-bottom: 36px; line-height: 1.5; }
+.auth-forms-container { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
+.auth-panel { display: none; width: 100%; flex-direction: column; gap: 12px; animation: fadeInScale 0.2s ease; }
+.auth-panel.active { display: flex; }
+
+
+
+/* Acceso y vinculación de Google */
+.google-auth-button {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border: 1px solid var(--border-medium);
+  border-radius: 12px;
+  background: var(--bg-container-lowest);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.google-auth-button:active { transform: scale(.99); }
+.google-g {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #fff;
+  color: #4285f4;
+  font: 700 16px Arial, sans-serif;
+}
+
+/* Acceso con Facebook */
+.facebook-auth-button {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border: 1px solid #1877F2;
+  border-radius: 12px;
+  background: #1877F2;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+.facebook-auth-button:hover { background: #166fe5; }
+.facebook-auth-button:active { transform: scale(.99); }
+.facebook-f {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.account-link-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border-color, rgba(128,128,128,.25));
+  border-radius: 14px;
+}
+.account-link-copy { display: flex; flex-direction: column; gap: 5px; }
+.account-link-copy span { color: var(--text-secondary); font-size: 13px; }
+#googleLinkButton:disabled { opacity: .65; cursor: default; }
+
+/* Logo oficial de Google (4 colores) en los botones */
+.google-logo { width: 20px; height: 20px; flex-shrink: 0; display: block; }
+.google-auth-button:disabled { opacity: .75; cursor: default; }
+.google-auth-button:disabled:active { transform: none; }
+.google-auth-button.linked::after { content: '✓'; color: var(--accent-green); font-weight: 700; margin-left: 2px; }

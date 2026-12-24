@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf8fc">
+<!-- TEMA: se aplica antes de pintar para evitar el parpadeo en blanco -->
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('og_theme') || 'light';
+    var theme = pref === 'auto'
+      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : pref;
+    if (['light', 'gray', 'dark', 'black'].indexOf(theme) === -1) theme = 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    var colors = { light: '#fbf8fc', gray: '#e4e4e7', dark: '#121214', black: '#000000' };
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[theme]);
+  } catch (e) {}
+})();
+</script>
+<meta name="application-name" content="ÖG">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ÖG — Social</title>
+<!-- TIPOGRAFÍA EDITORIAL INTER -->
+<link rel="stylesheet" href="vendor/inter.css">
+<!-- CONFIGURACIÓN PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ÖG">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!-- ESTILOS MODULARES -->
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="css/navigation.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/feed.css">
+<link rel="stylesheet" href="css/stories.css">
+<link rel="stylesheet" href="css/story-viewer.css">
+<link rel="stylesheet" href="css/explore.css">
+<link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/calls.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/camera.css">
+<link rel="stylesheet" href="css/loors.css">
+<link rel="stylesheet" href="css/loors-share.css">
+<link rel="stylesheet" href="css/notes.css">
+<link rel="stylesheet" href="css/notifications.css">
+<link rel="stylesheet" href="css/activity.css">
+<link rel="stylesheet" href="css/verification.css">
+<link rel="stylesheet" href="css/style.css">
+<!-- ANIMACIONES Y MODO LIVIANO (capa aditiva) -->
+<link rel="stylesheet" href="css/animations.css">
+</head>
+<body id="appBody" data-tab="feed">
+<!-- 1. OVERLAYS INICIALES (SPLASH Y AUTENTICACIÓN) -->
+<div id="appSplashScreen">
+<div class="splash-logo-container">
+<div class="splash-logo">ÖG<span>.</span></div>
+</div>
+</div>
+<div id="authWelcomeOverlay">
+<div class="auth-brand-container">
+<div class="auth-logo">ÖG<span>.</span></div>
+<div class="auth-tagline">Tu mundo. Tu gente. Tu ÖG.</div>
+<div class="auth-forms-container">
+<div id="authWelcomePanel" class="auth-panel active">
+<button class="primary" onclick="switchAuthSubView('signup')">Crear cuenta</button>
+<button class="secondary" onclick="switchAuthSubView('signin')">Iniciar sesión</button>
+<button class="google-auth-button" onclick="signInWithGoogle()"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continuar con Google</button>
+<button type="button" class="facebook-auth-button" onclick="signInWithFacebook()">
+<svg class="facebook-f" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+<span>Continuar con Facebook</span>
+</button>
+<button class="secondary" id="authInstallAndroidBtn" style="display:none;" onclick="triggerAndroidInstall()">Instalar ÖG</button>
+<button class="secondary" id="authInstallIosBtn" style="display:none;" onclick="openIosInstallModal()">Cómo instalar ÖG</button>
+</div>
+<div id="authSignupPanel" class="auth-panel">
+<input class="field" id="regUsername" placeholder="Nombre de usuario (ej. astrid.lind)">
+<input class="field" id="regEmail" type="email" placeholder="Correo electrónico" autocomplete="email">
+<input class="field" id="regPassword" type="password" placeholder="Contraseña (mín. 8 caracteres)" autocomplete="new-password">
+<button class="primary" onclick="executeSignUp()">Registrarse</button>
+<button type="button" class="facebook-auth-button" onclick="signInWithFacebook()">
+<svg class="facebook-f" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+<span>Continuar con Facebook</span>
+</button>
+<button class="secondary" onclick="switchAuthSubView('welcome')">Volver</button>
+</div>
+<div id="authSigninPanel" class="auth-panel">
+<input class="field" id="loginEmail" type="email" placeholder="Correo electrónico" autocomplete="email">
+<input class="field" id="loginPassword" type="password" placeholder="Contraseña" autocomplete="current-password">
+<button class="primary" onclick="executeSignIn()">Iniciar sesión</button>
+<button class="google-auth-button" onclick="signInWithGoogle()"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continuar con Google</button>
+<button type="button" class="facebook-auth-button" onclick="signInWithFacebook()">
+<svg class="facebook-f" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+<span>Continuar con Facebook</span>
+</button>
+<button class="secondary" onclick="switchAuthSubView('welcome')">Volver</button>
+</div>
+<p id="authOverlayStatus" class="status"></p>
+</div>
+</div>
+<div style="font-size:12px;color:var(--text-muted);letter-spacing:0.04em;">ÖG — ARCHIVE & SOCIAL ENGINE</div>
+</div>
+<!-- 2. HEADER FIJO SUPERIOR -->
+<header>
+<div class="header-left-slot">
+<button class="icon" id="headerPlusBtn" onclick="showTab('create')" aria-label="Crear publicación" style="display:none;">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+<button class="icon" id="headerInstallAndroidBtn" onclick="triggerAndroidInstall()" aria-label="Instalar ÖG" title="Instalar ÖG" style="display:none;color:var(--accent-blue);">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+</button>
+<button class="icon" id="headerInstallIosBtn" onclick="openIosInstallModal()" aria-label="Cómo instalar ÖG" title="Cómo instalar ÖG" style="display:none;color:var(--accent-blue);">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+</button>
+</div>
+<div class="header-center-slot" id="headerLogoSlot" style="display:flex;">
+<div class="logo">ÖG<span>.</span></div>
+</div>
+<div class="header-center-slot" id="headerUsernameSlot" style="display:none;">
+<span class="header-username" id="headerUsername"></span>
+</div>
+<div class="header-right-slot" id="header-default-icons">
+<button class="icon" onclick="openCameraModal()" aria-label="Cámara">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+</button>
+<button class="icon" onclick="showTab('notifications')" aria-label="Actividad">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+</button>
+</div>
+<div class="header-right-slot" id="header-profile-icons" style="display:none">
+<button class="icon" onclick="openMenuSection()" aria-label="Menú">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+</div>
+</header>
+<!-- 3. VISTAS PRINCIPALES (<main>) -->
+<main>
+<!-- FEED -->
+<div id="feed" class="active">
+<div class="stories" id="storiescontainer">
+<div class="story" id="mystorybtn" onclick="handleStoryClick()">
+<div class="story-avatar-container" id="mystoryavatar-container">
+<div class="story-avatar-inner" id="mystoryavatar">
+<div style="font-size:22px">👤</div>
+</div>
+<div class="story-plus-badge" id="mystorybadge" onclick="event.stopPropagation(); openCameraModal();">+</div>
+</div>
+Tu historia
+</div>
+</div>
+<div id="posts"></div>
+<div id="feedLoader" style="text-align:center;padding:24px;color:var(--text-muted);font-size:12px;letter-spacing:0.02em;display:none;">Sincronizando archivo...</div>
+</div>
+<!-- MENSAJES / BANDEJA DE ENTRADA -->
+<div id="messagesPage" class="section">
+<div style="padding:16px 18px;border-bottom:1px solid var(--border-light)">
+<h2 style="margin:0 0 12px 0;font-size:20px;font-weight:700;letter-spacing:-0.03em;">Chat</h2>
+<div class="explore-search-wrapper">
+<svg class="explore-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<input class="explore-search-input" id="dmSearchInput" placeholder="Buscar usuario o archivo..." oninput="searchUsersForChat()">
+</div>
+</div>
+<!-- Notas: texto corto + canción, duran 24 horas -->
+<div id="notes-row" class="notes-row" data-no-swipe></div>
+<div id="dmSearchResults" style="padding: 0 18px;"></div>
+<div id="dmConversationsList">
+<div class="activity-empty">Cargando conversaciones...</div>
+</div>
+</div>
+<!-- EXPLORAR Y BUSCADOR -->
+<div id="explore" class="section">
+<div class="explore-top-bar">
+<div class="explore-search-wrapper">
+<svg class="explore-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<input class="explore-search-input" id="search" placeholder="Buscar arquitectura, luz, creadores..." oninput="handleExploreSearchInput()" onfocus="handleExploreSearchFocus()">
+</div>
+<div class="search-categories-bar" id="searchCategoriesBar">
+<button class="search-cat-tab active" onclick="switchSearchTab('foryou', this)">Para ti</button>
+<button class="search-cat-tab" onclick="switchSearchTab('profiles', this)">Perfiles</button>
+<button class="search-cat-tab" onclick="switchSearchTab('audios', this)">Audios</button>
+<button class="search-cat-tab" onclick="switchSearchTab('hashtags', this)">Hashtags</button>
+</div>
+</div>
+<div id="exploreDefaultView" class="search-results-section active">
+<div class="explore-grid" id="exploreGrid"></div>
+</div>
+<div id="exploreSearchResultsView" class="search-results-section">
+<div id="searchTab-foryou" class="search-tab-content active">
+<div id="searchForYouResults" class="explore-grid"></div>
+</div>
+<div id="searchTab-profiles" class="search-tab-content" style="display:none;">
+<div id="searchProfilesResults"></div>
+</div>
+<div id="searchTab-audios" class="search-tab-content" style="display:none;">
+<div id="searchAudiosResults" style="color:var(--text-muted); padding:32px 20px; text-align:center; font-size:13px;">No hay audios disponibles para esta búsqueda.</div>
+</div>
+<div id="searchTab-hashtags" class="search-tab-content" style="display:none;">
+<div id="searchHashtagsResults" style="color:var(--text-muted); padding:32px 20px; text-align:center; font-size:13px;">No hay hashtags disponibles para esta búsqueda.</div>
+</div>
+</div>
+</div>
+<!-- CREAR PUBLICACIÓN -->
+<div id="create" class="section" style="padding: 18px;">
+<h2 style="margin-top:0;font-size:20px;letter-spacing:-0.03em;">Nueva publicación</h2>
+<p class="muted" style="margin-top:-6px;margin-bottom:18px;">Comparte fotografía, espacios y reflexiones con la comunidad.</p>
+<div class="create-card">
+<div class="create-media-dropzone" onclick="document.getElementById('postImageFileInput').click()" id="dropzoneBox">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+<span style="font-weight:600;font-size:14px;color:var(--text-primary);">Seleccionar captura o fotografía</span>
+<span class="muted" style="font-size:11.5px;">JPG, PNG, WEBP de alta resolución</span>
+</div>
+<div id="postImagePreviewContainer" style="display:none;margin-bottom:14px;position:relative;border-radius:var(--radius-md);overflow:hidden;aspect-ratio:4/5;background:var(--bg-subtle)">
+<img id="postImagePreviewImg" style="width:100%;height:100%;object-fit:cover" alt="Previsualización" loading="lazy">
+<button class="secondary" style="position:absolute;top:12px;right:12px;padding:6px 12px;font-size:12px;background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);" onclick="removePostImage()">Cambiar encuadre</button>
+</div>
+<input type="file" id="postImageFileInput" class="hidden-file" accept="image/jpeg,image/png,image/webp" onchange="handlePostImageSelect(this)">
+<label class="muted" style="font-size:12px;font-weight:600;letter-spacing:0.02em;text-transform:uppercase;">Reflexión / Título</label>
+<textarea id="newpost" placeholder="Describe la luz, materialidad o contexto de este espacio..."></textarea>
+<div class="post-music-chooser">
+<button type="button" id="post-audio-choose-btn" class="loor-audio-choose-btn" onclick="choosePostAudio()">🎵 Añadir música</button>
+<div id="post-audio-selected" class="loor-audio-selected">
+<span id="post-audio-selected-name"></span>
+<button type="button" aria-label="Quitar música" onclick="clearPostAudio()">✕</button>
+</div>
+</div>
+<button class="primary" id="publishBtn" style="margin-top:16px" onclick="publish()">Publicar en el archivo</button>
+<p id="publishStatus" class="status"></p>
+</div>
+</div>
+<!-- ACTIVIDAD / NOTIFICACIONES -->
+<div id="notifications" class="section">
+<div class="act-header">
+<button class="act-back" onclick="showTab('feed')" aria-label="Volver al feed">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+</button>
+<h2>Notificaciones</h2>
+</div>
+<div id="activitylist">
+<div class="activity-empty">Cargando…</div>
+</div>
+</div>
+<!-- MI PERFIL -->
+<div id="profile" class="section">
+<div class="profile-header-modern">
+<div class="profile-top-info-row">
+<div class="profile-avatar-container-mod" id="myProfileAvatarWrapper" onclick="handleStoryClick()">
+<div class="profile-avatar-inner-mod" id="myavatar">
+<div style="font-size:28px">👤</div>
+</div>
+</div>
+<div class="profile-stats-row">
+<div class="profile-stat-box" onclick="showTab('profile'); switchProfileTab('posts')">
+<span class="profile-stat-num" id="mypostscount">0</span>
+<span class="profile-stat-label">publicaciones</span>
+</div>
+<div class="profile-stat-box" onclick="openFollowersModal(currentUser?.id)">
+<span class="profile-stat-num" id="myfollowerscount">0</span>
+<span class="profile-stat-label">seguidores</span>
+</div>
+<div class="profile-stat-box" onclick="openFollowingModal(currentUser?.id)">
+<span class="profile-stat-num" id="myfollowingcount">0</span>
+<span class="profile-stat-label">siguiendo</span>
+</div>
+</div>
+</div>
+<div class="profile-bio-area">
+<h2 class="profile-display-name">
+<span id="myname">Mi perfil</span>
+<span id="mypronouns" class="profile-pronouns-tag"></span>
+</h2>
+<p class="profile-bio-text" id="mybio">Bienvenido a ÖG.</p>
+<div id="myWebsiteContainer" style="display:none;">
+<a href="#" id="myWebsiteLink" class="profile-website-link" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+<span id="myWebsiteText">sitio web</span>
+</a>
+</div>
+</div>
+<div class="profile-action-buttons-row" id="profile-actions">
+<button onclick="openEditProfileModal()">Editar perfil</button>
+<button onclick="shareProfileLink()">Compartir perfil</button>
+</div>
+</div>
+<div class="highlights-scroll-container" id="highlightsScrollContainer">
+<div class="highlight-item" onclick="createNewHighlightModal()">
+<div class="highlight-circle">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</div>
+<span class="highlight-title">Nuevo</span>
+</div>
+</div>
+<div class="profile-tabs-bar">
+<button class="profile-tab-btn active" id="tabBtn-posts" onclick="switchProfileTab('posts')" aria-label="Publicaciones">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+</button>
+<button class="profile-tab-btn" id="tabBtn-videos" onclick="switchProfileTab('videos')" aria-label="Videos">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+</button>
+<button class="profile-tab-btn" id="tabBtn-saved" onclick="switchProfileTab('saved')" aria-label="Guardados">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+</button>
+<button class="profile-tab-btn" id="tabBtn-tagged" onclick="switchProfileTab('tagged')" aria-label="Etiquetados">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+</button>
+</div>
+<div id="profileTabPane-posts" class="profile-tab-content-pane active">
+<div class="ig-posts-grid" id="mypostsgrid"></div>
+</div>
+<div id="profileTabPane-videos" class="profile-tab-content-pane">
+<div class="activity-empty" style="padding:50px 20px;">No hay videos publicados.</div>
+</div>
+<div id="profileTabPane-saved" class="profile-tab-content-pane">
+<div class="ig-posts-grid" id="savedPostsGridProfile"></div>
+</div>
+<div id="profileTabPane-tagged" class="profile-tab-content-pane">
+<div class="activity-empty" style="padding:50px 20px;">No hay publicaciones etiquetadas.</div>
+</div>
+</div>
+<!-- PERFIL PÚBLICO -->
+<div id="publicprofile" class="section">
+<div style="padding:12px 18px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;gap:12px">
+<button class="secondary" style="padding:6px 14px" onclick="showTab('explore')">← Volver</button>
+<strong id="publicheadername" style="font-size:15px;letter-spacing:-0.02em;">Perfil</strong>
+</div>
+<div class="profile-header-modern">
+<div class="profile-top-info-row">
+<div class="profile-avatar-container-mod">
+<div class="profile-avatar-inner-mod" id="publicavatar"><div style="font-size:28px">👤</div></div>
+</div>
+<div class="profile-stats-row">
+<div class="profile-stat-box" onclick="switchPublicProfileTab('posts')">
+<span class="profile-stat-num" id="publicpostscount">0</span>
+<span class="profile-stat-label">publicaciones</span>
+</div>
+<div class="profile-stat-box" onclick="openFollowersModal(viewedProfile?.id)">
+<span class="profile-stat-num" id="publicfollowerscount">0</span>
+<span class="profile-stat-label">seguidores</span>
+</div>
+<div class="profile-stat-box" onclick="openFollowingModal(viewedProfile?.id)">
+<span class="profile-stat-num" id="publicfollowingcount">0</span>
+<span class="profile-stat-label">siguiendo</span>
+</div>
+</div>
+</div>
+<div class="profile-bio-area">
+<h2 class="profile-display-name">
+<span id="publicname">Usuario</span>
+<span id="publicpronouns" class="profile-pronouns-tag"></span>
+</h2>
+<p class="profile-bio-text" id="publicbio"></p>
+<div id="publicWebsiteContainer" style="display:none;">
+<a href="#" id="publicWebsiteLink" class="profile-website-link" target="_blank" rel="noopener noreferrer">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+<span id="publicWebsiteText">sitio web</span>
+</a>
+</div>
+</div>
+<div class="profile-action-buttons-row">
+<button class="primary" id="publicfollow" onclick="toggleFollow()" style="flex:1;">Seguir</button>
+<button class="secondary" onclick="openDirectChatWithUser(viewedProfile?.id)" style="flex:1;">Mensaje</button>
+</div>
+<p id="publicstatus" class="status"></p>
+</div>
+<div class="highlights-scroll-container" id="publicHighlightsScrollContainer"></div>
+<div class="profile-tabs-bar">
+<button class="profile-tab-btn active" id="pubTabBtn-posts" onclick="switchPublicProfileTab('posts')" aria-label="Publicaciones">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+</button>
+<button class="profile-tab-btn" id="pubTabBtn-videos" onclick="switchPublicProfileTab('videos')" aria-label="Videos">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+</button>
+<button class="profile-tab-btn" id="pubTabBtn-tagged" onclick="switchPublicProfileTab('tagged')" aria-label="Etiquetados">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+</button>
+</div>
+<div id="pubTabPane-posts" class="profile-tab-content-pane active">
+<div class="ig-posts-grid" id="publicposts"></div>
+</div>
+<div id="pubTabPane-videos" class="profile-tab-content-pane">
+<div class="activity-empty" style="padding:50px 20px;">No hay videos publicados.</div>
+</div>
+<div id="pubTabPane-tagged" class="profile-tab-content-pane">
+<div class="activity-empty" style="padding:50px 20px;">No hay publicaciones etiquetadas.</div>
+</div>
+</div>
+<!-- SALA DE CHAT -->
+<div id="chatRoomPage" class="section">
+<div class="chat-room-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="showTab('messagesPage')">← Volver</button>
+<div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;" onclick="openChatDetailsPage()">
+<div id="chatRoomHeaderAvatar" style="position:relative;">
+<span id="chatRoomOnlineDot" class="online-dot"></span>
+</div>
+<div style="min-width:0;flex:1;">
+<strong id="chatRoomTitle" style="font-size:14.5px;display:block;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Chat</strong>
+<small id="chatRoomStatusSub" style="color:var(--text-muted);font-size:11px;display:block;">Desconectado</small>
+</div>
+</div>
+<button class="icon chat-call-btn" onclick="startCall(false)" aria-label="Llamar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+</button>
+<button class="icon chat-call-btn" onclick="startCall(true)" aria-label="Videollamada">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+</button>
+<button class="icon" onclick="openChatDetailsPage()" aria-label="Detalles">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+</button>
+</div>
+<div class="chat-messages-container" id="chatMessagesContainer"></div>
+<div class="chat-input-footer">
+<div id="replyingBar" class="replying-bar">
+<div>Respondiendo a: <strong id="replyingTextSnippet">...</strong></div>
+<button class="secondary" style="padding:2px 6px;font-size:11px;" onclick="cancelReply()">✕</button>
+</div>
+<div id="chatAttachMenu" class="chat-attach-menu">
+<button type="button" onclick="pickChatGallery()"><span>🖼️</span> Foto o video</button>
+<button type="button" onclick="pickChatFile()"><span>📎</span> Archivo</button>
+</div>
+<div class="chat-input-row">
+<button type="button" class="chat-tool-btn" onclick="openChatCamera()" aria-label="Cámara">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+</button>
+<button type="button" class="chat-tool-btn" onclick="toggleChatAttachMenu(event)" aria-label="Adjuntar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+</button>
+<textarea class="chat-message-input" id="chatMessageInput" rows="1" placeholder="Escribe un mensaje..." oninput="autoGrowChatInput(this)" onkeydown="handleChatInputKey(event)"></textarea>
+<button type="button" class="chat-mic-btn" onclick="startChatRecording()" aria-label="Grabar mensaje de voz">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+</button>
+<button class="primary chat-send-btn" onclick="sendChatMessage()" aria-label="Enviar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+</button>
+</div>
+<div class="chat-record-bar" id="chatRecordBar">
+<button type="button" class="chat-record-cancel" onclick="cancelChatRecording()" aria-label="Cancelar grabación">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+</button>
+<div class="chat-record-info"><span class="chat-record-dot"></span><span id="chatRecordTimer">0:00</span><small>Grabando…</small></div>
+<button type="button" class="primary chat-send-btn chat-record-send" onclick="sendChatRecording()" aria-label="Enviar audio">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+</button>
+</div>
+</div>
+</div>
+<!-- DETALLES DEL CHAT -->
+<div id="chatDetailsPage" class="section">
+<div class="chat-details-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="showTab('chatRoomPage')">← Volver</button>
+<strong style="font-size:16px;color:var(--text-primary);letter-spacing:-0.02em;">Detalles del chat</strong>
+<div style="position:relative;">
+<button class="icon" onclick="toggleChatDetailsMenu()" aria-label="Menú">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+</button>
+<div id="chatDetailsDropdown" style="display:none;position:absolute;right:0;top:40px;background:var(--bg-container-lowest);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:6px;width:160px;box-shadow:var(--shadow-float);z-index:50;">
+<button class="menu-list-btn" style="padding:10px;font-size:13px;border:none;background:none;margin:0;" onclick="handleChatActionMenu('block')">Bloquear</button>
+<button class="menu-list-btn" style="padding:10px;font-size:13px;border:none;background:none;margin:0;" onclick="handleChatActionMenu('report')">Reportar</button>
+<button class="menu-list-btn" style="padding:10px;font-size:13px;border:none;background:none;margin:0;color:var(--accent-red);" onclick="handleChatActionMenu('restrict')">Restringir</button>
+</div>
+</div>
+</div>
+<div class="chat-details-content">
+<div class="chat-details-profile-card">
+<div class="chat-details-avatar" id="chatDetailsAvatarContainer">👤</div>
+<h3 id="chatDetailsName" style="margin:0 0 4px 0;font-size:18px;color:var(--text-primary);">Usuario</h3>
+<p id="chatDetailsUsername" style="margin:0 0 6px 0;font-size:13px;color:var(--text-muted);">@usuario</p>
+<small id="chatDetailsActivityStatus" style="font-size:12px;color:var(--accent-green);">Desconectado</small>
+</div>
+<div class="chat-actions-row-horizontal">
+<div class="chat-action-pill" onclick="openChatRecipientProfile()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+<span>Perfil</span>
+</div>
+<div class="chat-action-pill" onclick="triggerChatSearch()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<span>Buscar</span>
+</div>
+<div class="chat-action-pill" onclick="openMuteOptionsModal()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+<span>Silenciar</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;">
+<button class="menu-list-btn" onclick="openChatSubSettings('privacy')">
+<span class="menu-list-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Privacidad y seguridad</span></span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openChatSubSettings('timer')">
+<span class="menu-list-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Mensajes temporales</span></span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openChatSubSettings('nickname')">
+<span class="menu-list-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Apodos</span></span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openChatSubSettings('style')">
+<span class="menu-list-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg><span>Personalizar estilo y fuente</span></span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+</div>
+</div>
+</div>
+<!-- SUB-PANTALLA DE DETALLES DE CHAT -->
+<div id="chatSubSettingsPage" class="section">
+<div class="chat-details-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="showTab('chatDetailsPage')">← Volver</button>
+<strong id="chatSubSettingsTitle" style="font-size:16px;color:var(--text-primary);">Configuración</strong>
+<div style="width:40px;"></div>
+</div>
+<div class="chat-details-content" id="chatSubSettingsBody"></div>
+</div>
+<!-- MENÚ PRINCIPAL Y SUB-PANTALLAS DE CONFIGURACIÓN -->
+<div id="menuSectionPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="closeMenuSection()">← Perfil</button>
+<strong style="font-size:16px;color:var(--text-primary);letter-spacing:-0.02em;">Menú</strong>
+</div>
+<div class="menu-section-content">
+<button class="menu-list-btn pwa-install" id="menuInstallAndroidBtn" style="display:none;" onclick="triggerAndroidInstall()">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+<span>Instalar ÖG</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn pwa-install" id="menuInstallIosBtn" style="display:none;" onclick="openIosInstallModal()">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+<span>Cómo instalar ÖG</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openMenuSubPage('menuConfigPage')">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+<span>Configuración</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openMenuSubPage('menuPrivacyPage')">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+<span>Privacidad</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openMenuSubPage('menuNotifPage')">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+<span>Notificaciones</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openMenuSubPage('menuActivityPage')">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+<span>Tu actividad</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openMenuSubPage('menuSavedPage')">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+<span>Guardados</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openMenuSubPage('menuHelpPage')">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+<span>Ayuda</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" data-verification-request>
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 2.1 3.2-.3 1.1 3 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-1.1 3-3.2-.3L12 22l-2.4-2.1-3.2.3-1.1-3-2.8-1.6.9-3.1-.9-3.1 2.8-1.6 1.1-3 3.2.3z"/><polyline points="8.5 12.5 11 15 15.5 9.5"/></svg>
+<span>Solicitar verificación</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" id="menuVerifAdminBtn" style="display:none;" onclick="openMenuSubPage('menuVerificationAdminPage');VerificationAdmin.mount('#verification-admin');">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+<span>Panel de verificaciones</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn" onclick="openMenuSubPage('menuAccountsPage')">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+<span>Centro de cuentas</span>
+</span>
+<svg class="menu-list-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+</button>
+<button class="menu-list-btn danger" onclick="promptLogoutConfirmation()">
+<span class="menu-list-left">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+<span>Cerrar sesión</span>
+</span>
+</button>
+</div>
+</div>
+<!-- SUB-PÁGINAS DE MENÚ -->
+<div id="menuConfigPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuConfigPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Configuración</strong>
+</div>
+<div class="menu-section-content">
+<div class="settings-group">
+<h4 class="settings-group-title">Apariencia</h4>
+<p class="settings-row-desc" style="margin:0 0 12px 0;">Elegí la tonalidad de la aplicación.</p>
+<div class="theme-picker" id="themePicker" role="radiogroup" aria-label="Tema de la aplicación">
+<button type="button" class="theme-option" data-theme-opt="auto" role="radio" aria-checked="false" onclick="setTheme('auto')">
+<span class="theme-swatch"></span><span class="theme-name">Automático</span>
+</button>
+<button type="button" class="theme-option" data-theme-opt="light" role="radio" aria-checked="false" onclick="setTheme('light')">
+<span class="theme-swatch"></span><span class="theme-name">Blanco</span>
+</button>
+<button type="button" class="theme-option" data-theme-opt="gray" role="radio" aria-checked="false" onclick="setTheme('gray')">
+<span class="theme-swatch"></span><span class="theme-name">Gris</span>
+</button>
+<button type="button" class="theme-option" data-theme-opt="dark" role="radio" aria-checked="false" onclick="setTheme('dark')">
+<span class="theme-swatch"></span><span class="theme-name">Oscuro</span>
+</button>
+<button type="button" class="theme-option" data-theme-opt="black" role="radio" aria-checked="false" onclick="setTheme('black')">
+<span class="theme-swatch"></span><span class="theme-name">Negro</span>
+</button>
+</div>
+</div>
+<div class="settings-group">
+<h4 class="settings-group-title">Preferencias de la aplicación</h4>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Ahorro de datos móviles</p>
+<p class="settings-row-desc">Reduce la resolución de previsualizaciones cuando usas red celular.</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="cfgDataSaverToggle" onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Reproducción automática de contenido</p>
+<p class="settings-row-desc">Cargar historias y fotos de forma anticipada en el feed.</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="cfgAutoplayToggle" checked onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div id="menuPrivacyPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuPrivacyPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Privacidad</strong>
+</div>
+<div class="menu-section-content">
+<div class="settings-group">
+<h4 class="settings-group-title">Visibilidad de la cuenta</h4>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Cuenta privada</p>
+<p class="settings-row-desc">Solo tus seguidores aprobados podrán ver tus capturas e historias.</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="privateAccountToggle" onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Mostrar estado de actividad</p>
+<p class="settings-row-desc">Permite que otros vean el micro-indicador cuando estás en línea.</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="activityStatusToggle" checked onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div id="menuNotifPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuNotifPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Notificaciones</strong>
+</div>
+<div class="menu-section-content">
+<div class="settings-group">
+<h4 class="settings-group-title">En tu teléfono</h4>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Notificaciones del teléfono</p>
+<p id="notifPushStatus" class="og-notif-status"></p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="notifPushToggle" onchange="ogToggleSystemNotifications(this)">
+<span class="toggle-slider"></span>
+</label>
+</div>
+</div>
+<div class="settings-group">
+<h4 class="settings-group-title">Sonidos</h4>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Sonidos de la app</p>
+<p class="settings-row-desc">Al enviar mensajes, publicar y recibir notificaciones.</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="soundEffectsToggle" checked onchange="saveMenuPreferences(); if (this.checked) ogPlaySound('notif')">
+<span class="toggle-slider"></span>
+</label>
+</div>
+</div>
+<div class="settings-group" style="border-bottom:none">
+<h4 class="settings-group-title">Alertas en tiempo real</h4>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Mensajes directos</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="notifDmToggle" checked onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Apreciaciones en publicaciones</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="notifLikesToggle" checked onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Comentarios</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="notifCommentsToggle" checked onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+<div class="settings-row">
+<div class="settings-row-info">
+<p class="settings-row-title">Nuevos seguidores</p>
+</div>
+<label class="toggle-switch">
+<input type="checkbox" id="notifFollowsToggle" checked onchange="saveMenuPreferences()">
+<span class="toggle-slider"></span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<div id="menuActivityPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuActivityPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Tu actividad</strong>
+</div>
+<div class="menu-section-content">
+<div id="userOwnActivityContainer">
+<div class="activity-empty">Cargando tu historial curatorial...</div>
+</div>
+</div>
+</div>
+<div id="menuSavedPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuSavedPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Guardados</strong>
+</div>
+<div class="menu-section-content" style="padding:0;">
+<div class="ig-posts-grid" id="savedPostsGrid"></div>
+</div>
+</div>
+<div id="menuHelpPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuHelpPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Ayuda</strong>
+</div>
+<div class="menu-section-content">
+<textarea id="helpReportInput" placeholder="Describe la consulta o incidencia técnica..." style="height:100px;"></textarea>
+<button class="primary" style="margin-top:12px;" onclick="submitHelpReport()">Enviar mensaje a soporte</button>
+<p id="helpReportStatus" class="status"></p>
+</div>
+</div>
+<div id="menuVerificationAdminPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuVerificationAdminPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Verificaciones</strong>
+</div>
+<div class="menu-section-content">
+<div id="verification-admin"></div>
+</div>
+</div>
+<div id="menuAccountsPage" class="fullscreen-menu-view">
+<div class="menu-section-header">
+<button class="secondary" style="padding:6px 14px;font-size:13px;" onclick="backToMainMenu('menuAccountsPage')">← Menú</button>
+<strong style="font-size:16px;color:var(--text-primary);">Centro de cuentas</strong>
+</div>
+<div class="menu-section-content">
+<div class="account-link-card">
+<div class="account-link-copy">
+<strong>Cuenta de Google</strong>
+<span id="googleIdentityStatus">Comprobando estado...</span>
+</div>
+<button type="button" class="google-auth-button" id="googleLinkButton" onclick="linkGoogleAccount()"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span id="googleLinkButtonText">Vincular cuenta de Google</span></button>
+<p id="googleLinkStatus" class="status" aria-live="polite"></p>
+</div>
+<input class="field" id="newPasswordInput" type="password" placeholder="Nueva contraseña">
+<button class="primary" style="margin-top:12px" onclick="updateUserPassword()">Actualizar contraseña</button>
+<p id="passwordStatus" class="status"></p>
+</div>
+</div>
+</main>
+<!-- 4. MODALES GLOBALES Y VISORES FULLSCREEN -->
+<!-- Cámara -->
+<div id="cameraModal">
+<video id="cameraVideo" class="camera-video-fullscreen" autoplay playsinline muted></video>
+<img id="capturedImagePreview" class="camera-video-fullscreen" style="display:none" alt="Vista previa">
+<div class="camera-screen-container">
+<div class="camera-top-bar">
+<button class="icon" onclick="closeCameraModal()" aria-label="Cerrar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+<div class="camera-zoom-container">
+<span class="camera-zoom-label">🔍</span>
+<input type="range" id="zoomRangeInput" min="1" max="4" step="0.1" value="1" oninput="adjustZoom(this.value)">
+<span class="camera-zoom-label" id="zoomValueText">1x</span>
+</div>
+<button class="icon" onclick="switchCamera()" aria-label="Girar cámara">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4v5h-.582m0 0a8.001 8.001 0 0 0-14.356-2m15.356 2A8.001 8.001 0 0 1 4 15m0 0v-5h.582m0 0a8.001 8.001 0 0 0 14.356 2"/></svg>
+</button>
+</div>
+<div class="camera-bottom-ui">
+<div class="camera-actions-row">
+<div class="camera-gallery-icon" onclick="document.getElementById('galleryFileInput').click()" id="galleryThumbIcon">📁</div>
+<button class="capture-btn" id="captureBtn" onclick="takePhoto()"></button>
+<div style="width:44px"></div>
+</div>
+<button class="primary" id="publishStoryBtn" style="display:none;width:90%;margin:auto;padding:12px 20px;font-size:15px;border-radius:var(--radius-full);" onclick="uploadCapturedStory()">Compartir en tu historia</button>
+</div>
+</div>
+<input type="file" id="galleryFileInput" class="hidden-file" accept="image/jpeg,image/png,image/webp" onchange="handleGallerySelect(this)">
+</div>
+<!-- Visor de Historias -->
+<div id="storyViewer">
+<div class="story-progress-bars" id="storyProgressBars"></div>
+<div class="story-top-bar">
+<div class="story-user-info">
+<div id="storyViewerAvatarContainer" class="story-avatar-container">
+<div class="story-avatar-inner" id="storyViewerAvatarInner">👤</div>
+</div>
+<div>
+<span id="storyUsername" class="story-username-text">@usuario</span>
+<span id="storyTimeAgo" class="story-time-text">4 h</span>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:8px;">
+<button class="icon" id="storyAddToHighlightTrigger" onclick="openAddToHighlightModal()" style="display:none;color:#fff;" title="Agregar a destacadas">⭐</button>
+<button class="icon" onclick="closeStoryViewer()" style="color:#fff;">✕</button>
+</div>
+</div>
+<div class="story-content-area" id="storyContentAreaContainer">
+<img id="storyImage" src="" alt="Historia" loading="lazy">
+</div>
+<div class="story-bottom-bar">
+<input type="text" class="story-reply-input" placeholder="Enviar reflexión..." id="storyReplyInput">
+<button class="story-action-icon-btn" id="storyLikeBtn" onclick="toggleStoryLikeAction()" aria-label="Apreciar">
+<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+</button>
+<button class="story-action-icon-btn" onclick="sendStoryReply()" aria-label="Enviar mensaje">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+</button>
+</div>
+</div>
+<!-- Visor de Historias Destacadas -->
+<div id="highlightViewer">
+<div class="story-progress-bars" id="highlightProgressBars"></div>
+<div class="story-top-bar">
+<div class="story-user-info">
+<div id="highlightViewerAvatarContainer" class="story-avatar-container">
+<div class="story-avatar-inner" id="highlightViewerAvatarInner">👤</div>
+</div>
+<div>
+<span id="highlightViewerUsername" class="story-username-text">@usuario</span>
+<span id="highlightViewerTitleText" class="story-time-text">Destacada</span>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:4px;">
+<button class="icon" id="highlightManageBtn" onclick="openHighlightManageSheet()" style="display:none;color:#fff;" aria-label="Opciones de la destacada" title="Opciones">⋯</button>
+<button class="icon" onclick="closeHighlightViewer()" style="color:#fff;">✕</button>
+</div>
+</div>
+<div class="story-content-area" id="highlightContentAreaContainer">
+<img id="highlightViewerImage" src="" alt="Historia Destacada" loading="lazy">
+</div>
+<div class="story-bottom-bar" style="justify-content:center;color:#fff;font-size:13px;" id="highlightViewerCounter">1 / 1</div>
+</div>
+<!-- Opciones de la destacada (solo dueño) -->
+<div id="highlightManageSheet" onclick="if(event.target===this)closeHighlightManageSheet()">
+<div class="highlight-manage-card">
+<button type="button" id="highlightDeletePhotoBtn" class="highlight-manage-btn danger" onclick="deleteCurrentHighlightPhoto()">Eliminar esta foto</button>
+<button type="button" class="highlight-manage-btn danger" onclick="deleteCurrentHighlight()">Eliminar destacada completa</button>
+<button type="button" class="highlight-manage-btn" onclick="closeHighlightManageSheet()">Cancelar</button>
+</div>
+</div>
+<!-- Modal Edición de Perfil -->
+<div id="editProfileModal">
+<div class="edit-modal-card">
+<div class="edit-modal-header">
+<strong style="font-size:16px;color:var(--text-primary);letter-spacing:-0.02em;">Editar perfil</strong>
+<button class="secondary" style="padding:4px 10px;font-size:12px;" onclick="closeEditProfileModal()">✕</button>
+</div>
+<div class="edit-photos-row">
+<div class="edit-photo-preview-wrap" onclick="document.getElementById('avatarfile').click()">
+<div class="edit-photo-circle" id="modalAvatarPreviewBox">
+<span style="font-size:28px">👤</span>
+</div>
+<span style="font-size:12px;color:var(--accent-blue);font-weight:600;">Cambiar foto de perfil</span>
+</div>
+</div>
+<input class="hidden-file" id="avatarfile" type="file" accept="image/jpeg,image/png,image/webp" onchange="stageImage('avatar',this)">
+<div>
+<label class="muted field-label">NOMBRE</label>
+<input class="field" id="editname" placeholder="Tu nombre">
+</div>
+<div>
+<label class="muted field-label">NOMBRE DE USUARIO</label>
+<input class="field" id="editusername" placeholder="nombredeusuario">
+</div>
+<div>
+<label class="muted field-label">PRONOMBRES</label>
+<input class="field" id="editpronouns" placeholder="ej. ella, él, elle">
+</div>
+<div>
+<label class="muted field-label">SITIO WEB / ENLACE PERSONAL</label>
+<input class="field" id="editwebsite" placeholder="https://tusitio.com">
+</div>
+<div>
+<label class="muted field-label">SEXO</label>
+<select class="field" id="editgender">
+<option value="">Prefiero no decirlo</option>
+<option value="Mujer">Mujer</option>
+<option value="Hombre">Hombre</option>
+</select>
+</div>
+<div>
+<label class="muted field-label">BIOGRAFÍA</label>
+<textarea class="field" id="editbio" placeholder="Escribe algo sobre ti..." rows="3" style="height:80px;resize:none;white-space:pre-wrap;"></textarea>
+</div>
+<button class="primary" onclick="saveFullProfile()">Guardar cambios</button>
+<p id="profilestatus" class="status"></p>
+</div>
+</div>
+<!-- Modal Crear Historia Destacada -->
+<div id="highlightModal">
+<div class="highlight-modal-card">
+<div class="modal-header-row">
+<strong style="font-size:16px;color:var(--text-primary);letter-spacing:-0.02em;">Crear historia destacada</strong>
+<button class="secondary modal-close-btn" onclick="closeHighlightModal()">✕</button>
+</div>
+<div>
+<label class="muted field-label">TÍTULO DE LA DESTACADA</label>
+<input class="field" id="highlightTitleInput" placeholder="ej. Arquitectura 2026, Estocolmo">
+</div>
+<div>
+<label class="muted field-label">IMAGEN DE PORTADA</label>
+<input type="file" id="highlightFile" class="hidden-file" accept="image/jpeg,image/png,image/webp" onchange="stageHighlightCover(this)">
+<button class="secondary" style="width:100%;margin-top:6px;" onclick="document.getElementById('highlightFile').click()">Seleccionar imagen de portada</button>
+</div>
+<button class="primary" id="saveHighlightBtn" onclick="saveNewHighlight()">Publicar destacada</button>
+</div>
+</div>
+<!-- Modal Agregar Historia a Destacada -->
+<div id="addToHighlightModal">
+<div class="highlight-modal-card">
+<div class="modal-header-row">
+<strong style="font-size:16px;color:var(--text-primary);">Agregar a destacadas</strong>
+<button class="secondary modal-close-btn" onclick="closeAddToHighlightModal()">✕</button>
+</div>
+<div id="addToHighlightList" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+<button class="secondary" onclick="createNewHighlightFromViewer()">+ Crear nueva destacada</button>
+</div>
+</div>
+<!-- Modal Instrucciones Instalación iPhone (Safari) -->
+<div id="iosInstallModal" onclick="closeIosInstallModal()">
+<div class="highlight-modal-card" onclick="event.stopPropagation()">
+<div class="modal-header-row">
+<strong style="font-size:16px;color:var(--text-primary);">Cómo instalar ÖG en iPhone</strong>
+<button class="secondary modal-close-btn" onclick="closeIosInstallModal()">✕</button>
+</div>
+<p class="muted" style="margin:0;font-size:13px;line-height:1.4;">Instala ÖG en tu pantalla de inicio para una experiencia inmersiva a pantalla completa:</p>
+<div class="ios-install-steps">
+<div class="ios-step-row">
+<span class="ios-step-badge">1</span>
+<span>Abre esta página desde <strong>Safari</strong> en tu iPhone.</span>
+</div>
+<div class="ios-step-row">
+<span class="ios-step-badge">2</span>
+<span>Toca el icono <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en la barra inferior.</span>
+</div>
+<div class="ios-step-row">
+<span class="ios-step-badge">3</span>
+<span>Desliza y selecciona <strong>«Añadir a pantalla de inicio»</strong>.</span>
+</div>
+</div>
+<button class="primary" onclick="closeIosInstallModal()">Entendido</button>
+</div>
+</div>
+<!-- Modal Confirmar Cierre de Sesión -->
+<div id="logoutConfirmModal" onclick="closeLogoutConfirmation()">
+<div class="confirm-card" onclick="event.stopPropagation()">
+<h3 style="margin:0 0 8px 0;font-size:18px;color:var(--text-primary);">¿Cerrar sesión en ÖG?</h3>
+<div style="display:flex;flex-direction:column;gap:10px;">
+<button class="danger-btn" onclick="executeConfirmedSignOut()">Sí, cerrar sesión</button>
+<button class="secondary" onclick="closeLogoutConfirmation()">Cancelar</button>
+</div>
+</div>
+</div>
+<!-- Drawer Seguidores / Seguidos -->
+<div id="followListModal" class="settings-overlay" onclick="closeFollowListModal()">
+<div class="settings-drawer" style="max-height: 80vh; display: flex; flex-direction: column;" onclick="event.stopPropagation()">
+<div class="settings-handle"></div>
+<div class="modal-header-row" style="padding-bottom: 12px; margin-bottom: 10px;">
+<strong id="followModalTitle" style="font-size: 16px; color: var(--text-primary);">Seguidores</strong>
+<button class="secondary" style="padding: 4px 10px; font-size: 12px;" onclick="closeFollowListModal()">✕</button>
+</div>
+<div id="followListContainer" style="overflow-y: auto; flex: 1; min-height: 200px;">
+<div class="activity-empty">Cargando...</div>
+</div>
+</div>
+</div>
+<!-- Modal Visor de Publicación -->
+<div id="postDetailModal" onclick="closePostDetailModal()">
+<div class="post-modal-card" onclick="event.stopPropagation()">
+<div class="post-modal-header">
+<strong style="font-size:14px; color:var(--text-primary);letter-spacing:-0.02em;">Publicación</strong>
+<button class="secondary" style="padding:4px 10px;font-size:12px" onclick="closePostDetailModal()">✕</button>
+</div>
+<div class="post-modal-body" id="modalPostContainer"></div>
+</div>
+</div>
+<!-- LOORS: videos verticales tipo reels -->
+<section id="loors-section" aria-label="Loors">
+<div class="loors-top-bar">
+<span class="loors-brand-title">Loors</span>
+<button type="button" class="loors-upload-trigger" onclick="if(!currentUser){showAuthOverlay();return;}document.getElementById('loors-upload-modal').classList.add('open')">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+Subir
+</button>
+</div>
+<div id="loors-feed-container" class="loors-feed-container"></div>
+</section>
+<!-- Loors: compartir por mensaje -->
+<div id="loor-share-backdrop" class="loor-share-backdrop" onclick="if(event.target===this)closeLoorShareSheet()">
+<div class="loor-share-sheet" role="dialog" aria-label="Enviar Loor">
+<div class="loor-share-handle"></div>
+<div class="loor-share-head">
+<strong>Enviar Loor</strong>
+<button type="button" class="loor-share-more" onclick="shareLoorExternally()">Más opciones</button>
+</div>
+<input id="loor-share-search" class="loor-share-search" type="search" placeholder="Buscar usuario…" autocomplete="off" oninput="onLoorShareSearch()">
+<div id="loor-share-list" class="loor-share-list"></div>
+<div class="loor-share-compose">
+<input id="loor-share-text" class="loor-share-text" type="text" maxlength="500" placeholder="Escribí un mensaje…" autocomplete="off">
+<button id="loor-share-send" type="button" class="loor-share-send" onclick="submitLoorShare()" disabled>Enviar</button>
+</div>
+<p id="loor-share-status" class="loor-share-status"></p>
+</div>
+</div>
+<!-- Loors: comentarios -->
+<div id="loors-comments-modal" class="loor-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+<div class="loor-sheet">
+<div class="loor-sheet-header">
+<span>Comentarios</span>
+<button type="button" class="loor-close-modal" aria-label="Cerrar" onclick="document.getElementById('loors-comments-modal').classList.remove('open')">✕</button>
+</div>
+<div id="loor-comments-list" class="loor-comments-list"></div>
+<form id="loor-comment-form" class="loor-comment-form">
+<input type="text" id="loor-comment-input" placeholder="Escribe un comentario..." autocomplete="off" maxlength="500">
+<button type="submit">Enviar</button>
+</form>
+</div>
+</div>
+<!-- Loors: subir video -->
+<div id="loors-upload-modal" class="loor-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+<div class="loor-sheet" style="overflow-y:auto;">
+<div class="loor-sheet-header">
+<span>Subir Loor</span>
+<button type="button" class="loor-close-modal" aria-label="Cerrar" onclick="document.getElementById('loors-upload-modal').classList.remove('open')">✕</button>
+</div>
+<form id="loor-upload-form" class="loor-upload-form">
+<input type="file" id="loor-video-file" accept="video/*" required>
+<textarea id="loor-desc-input" rows="2" placeholder="Descripción" maxlength="300"></textarea>
+<input type="text" id="loor-hashtags-input" placeholder="#hashtags separados por espacio">
+<div class="loor-audio-chooser">
+<button type="button" id="loor-audio-choose-btn" class="loor-audio-choose-btn" onclick="openAudioPicker()">🎵 Elegir audio</button>
+<div id="loor-audio-selected" class="loor-audio-selected">
+<span id="loor-audio-selected-name"></span>
+<button type="button" aria-label="Quitar audio" onclick="clearSelectedLoorAudio()">✕</button>
+</div>
+</div>
+<input type="text" id="loor-audio-input" placeholder="Nombre del audio original (opcional)">
+<button type="submit" id="loor-upload-submit" class="loor-submit-btn">Publicar Loor</button>
+</form>
+</div>
+</div>
+<!-- Loors: elegir audio (Mis audios / Música libre) -->
+<div id="audio-picker-modal" class="loor-modal-backdrop audio-picker-backdrop" onclick="if(event.target===this)closeAudioPicker()">
+<div class="loor-sheet audio-picker-sheet">
+<div class="loor-sheet-header">
+<span id="audio-picker-title">Elegir audio</span>
+<button type="button" class="loor-close-modal" aria-label="Cerrar" onclick="closeAudioPicker()">✕</button>
+</div>
+<div class="audio-tabs">
+<button type="button" id="audio-tab-own" class="audio-tab active" onclick="switchAudioTab('own')">Mis audios</button>
+<button type="button" id="audio-tab-free" class="audio-tab" onclick="switchAudioTab('free')">Música libre</button>
+</div>
+<div id="audio-panel-own">
+<form id="audio-upload-form" class="audio-upload-form">
+<input type="text" id="audio-title-input" placeholder="Nombre del audio" maxlength="60">
+<input type="file" id="audio-file-input" accept="audio/*" required>
+<button type="submit" id="audio-upload-submit" class="loor-submit-btn">Guardar audio</button>
+</form>
+<div id="audio-own-list" class="audio-list"></div>
+</div>
+<div id="audio-panel-free" style="display:none;">
+<form id="audio-search-form" class="audio-search-form">
+<input type="text" id="audio-search-input" placeholder="Buscar canción o artista" autocomplete="off">
+<button type="submit" class="loor-submit-btn">Buscar</button>
+</form>
+<div id="audio-free-list" class="audio-list"></div>
+<p class="audio-credit-note">Música de <a href="https://www.jamendo.com" target="_blank" rel="noopener noreferrer">Jamendo</a> con licencia Creative Commons.</p>
+</div>
+</div>
+</div>
+<!-- Notas: crear la mía -->
+<div id="note-composer-modal" class="loor-modal-backdrop" onclick="if(event.target===this)closeNoteComposer()">
+<div class="loor-sheet" style="overflow-y:auto;">
+<div class="loor-sheet-header">
+<span>Tu nota</span>
+<button type="button" class="loor-close-modal" aria-label="Cerrar" onclick="closeNoteComposer()">✕</button>
+</div>
+<div class="note-text-wrap">
+<input type="text" id="note-text-input" class="note-text-input" maxlength="60" placeholder="Comparte lo que piensas..." autocomplete="off">
+<span id="note-counter" class="note-counter">0/60</span>
+</div>
+<div class="note-audio-row">
+<button type="button" id="note-audio-choose-btn" class="loor-audio-choose-btn" onclick="chooseNoteAudio()">🎵 Añadir canción</button>
+<div id="note-audio-selected" class="note-audio-selected">
+<span id="note-audio-selected-name"></span>
+<button type="button" aria-label="Quitar canción" onclick="clearNoteAudio()">✕</button>
+</div>
+</div>
+<p class="note-hint">La ven las personas que te siguen y desaparece en 24 horas.</p>
+<div class="note-actions">
+<button type="button" id="note-publish-btn" class="loor-submit-btn" onclick="publishNote()">Compartir</button>
+<button type="button" id="note-delete-btn" class="note-delete-btn" onclick="deleteMyNote()">Eliminar nota</button>
+</div>
+</div>
+</div>
+<!-- Notas: ver la de otra persona -->
+<div id="note-viewer-modal" class="loor-modal-backdrop" onclick="if(event.target===this)closeNoteViewer()">
+<div class="loor-sheet">
+<div class="loor-sheet-header">
+<span id="note-viewer-user">Nota</span>
+<button type="button" class="loor-close-modal" aria-label="Cerrar" onclick="closeNoteViewer()">✕</button>
+</div>
+<div id="note-viewer-body" class="note-viewer-body"></div>
+</div>
+</div>
+<!-- 5. BARRA DE NAVEGACIÓN INFERIOR (FLOATING GLASSDOCK) -->
+<nav id="bottomNavBar">
+<button class="active" onclick="showTab('feed',this)" aria-label="Inicio">
+<svg class="nav-ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+<small>Inicio</small>
+</button>
+<button onclick="showTab('messagesPage',this)" aria-label="Chat">
+<svg class="nav-ic-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+<span id="navUnreadDot" class="nav-msg-badge"></span>
+<small>Chat</small>
+</button>
+<button onclick="showTab('explore',this)" aria-label="Explore">
+<svg class="nav-ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<small>Explore</small>
+</button>
+<button onclick="showTab('profile',this)" aria-label="Perfil">
+<div class="nav-avatar-ring" id="navAvatarContainer">
+<svg id="navAvatarPlaceholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+<span id="navOnlineDot" class="online-dot"></span>
+</div>
+<small>Perfil</small>
+</button>
+<button id="nav-loors-btn" onclick="if(!currentUser){showAuthOverlay();return;}document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active')});this.classList.add('active');openLoorsSection();" aria-label="Loors">
+<svg class="nav-ic-loors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+<small>Loors</small>
+</button>
+</nav>
+<!-- 6. SCRIPTS -->
+<!-- Chat: inputs ocultos para adjuntar -->
+<input type="file" id="chatGalleryInput" class="hidden-file" accept="image/*,video/*" multiple onchange="handleChatFilesSelected(this)">
+<input type="file" id="chatFileInput" class="hidden-file" multiple onchange="handleChatFilesSelected(this)">
+<input type="file" id="chatCameraFallbackInput" class="hidden-file" accept="image/*" capture="environment" onchange="handleChatFilesSelected(this)">
+<!-- Chat: cámara -->
+<div id="chatCameraModal">
+<video id="chatCameraVideo" autoplay playsinline muted></video>
+<img id="chatCameraPreview" alt="Foto tomada">
+<button type="button" class="chat-camera-close" onclick="closeChatCamera()" aria-label="Cerrar">✕</button>
+<div class="chat-camera-bar chat-camera-bar--live">
+<span class="chat-camera-side"></span>
+<button type="button" class="chat-camera-shutter" onclick="captureChatPhoto()" aria-label="Tomar foto"></button>
+<button type="button" class="chat-camera-side chat-camera-flip" onclick="switchChatCamera()" aria-label="Cambiar cámara">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+</button>
+</div>
+<div class="chat-camera-bar chat-camera-bar--preview">
+<button type="button" class="chat-camera-text-btn" onclick="retakeChatPhoto()">Repetir</button>
+<button type="button" class="chat-camera-text-btn primary" onclick="sendChatCameraPhoto()">Enviar</button>
+</div>
+</div>
+<!-- Llamada entrante -->
+<div id="incomingCallOverlay">
+<div class="incoming-call-card">
+<div id="incomingCallAvatar" class="call-avatar"></div>
+<strong id="incomingCallName">Alguien</strong>
+<span id="incomingCallKind">Llamada entrante…</span>
+<div class="incoming-call-actions">
+<button type="button" class="call-round-btn hangup" onclick="rejectIncomingCall()" aria-label="Rechazar">
+<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+</button>
+<button type="button" class="call-round-btn accept" onclick="acceptIncomingCall()" aria-label="Aceptar">
+<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+</button>
+</div>
+</div>
+</div>
+<!-- Llamada en curso -->
+<div id="callOverlay">
+<video id="callRemoteVideo" autoplay playsinline></video>
+<div class="call-audio-bg"><div id="callPeerAvatar" class="call-avatar"></div></div>
+<div class="call-top">
+<strong id="callPeerName">Llamada</strong>
+<span id="callStatus">Llamando…</span>
+</div>
+<video id="callLocalVideo" autoplay playsinline muted></video>
+<div class="call-controls">
+<button type="button" id="callMuteBtn" class="call-ctrl-btn" onclick="toggleCallMute()" aria-label="Silenciar micrófono">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg>
+</button>
+<button type="button" id="callCamBtn" class="call-ctrl-btn" onclick="toggleCallCamera()" aria-label="Apagar cámara">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/><line class="slash" x1="3" y1="3" x2="21" y2="21"/></svg>
+</button>
+<button type="button" id="callFlipBtn" class="call-ctrl-btn" onclick="switchCallCamera()" aria-label="Cambiar cámara">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+</button>
+<button type="button" class="call-ctrl-btn hangup" onclick="hangUpCall()" aria-label="Colgar">
+<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+</button>
+</div>
+</div>
+<!-- SOLICITUDES DE SEGUIDORES -->
+<div id="followRequestsView" class="fr-view" role="dialog" aria-label="Solicitudes de seguidores">
+<div class="fr-header">
+<button class="act-back" onclick="ogCloseFollowRequests()" aria-label="Volver">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+</button>
+<h3>Solicitudes de seguidores</h3>
+</div>
+<div id="followRequestsList"></div>
+</div>
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/core/sounds.js"></script>
+<script src="js/core/last-seen.js"></script>
+<script src="js/core/bunny-storage.js"></script>
+<script src="js/core/performance.js"></script>
+<script src="js/core/pwa.js"></script>
+<script src="js/core/navigation.js"></script>
+<script src="js/core/realtime.js"></script>
+<script src="js/features/settings.js"></script>
+<script src="js/features/auth.js"></script>
+<script src="js/features/verified.badge.js"></script>
+<script src="js/features/verification.js"></script>
+<script src="js/features/feed.js"></script>
+<script src="js/features/stories.js"></script>
+<script src="js/features/highlights.js"></script>
+<script src="js/features/explore.js"></script>
+<script src="js/features/profile.js"></script>
+<script src="js/features/activity.js"></script>
+<script src="js/features/follow-requests.js"></script>
+<script src="js/features/chat.js"></script>
+<script src="js/features/chat-media.js"></script>
+<script src="js/features/calls.js"></script>
+<script src="js/features/loors-engine.js"></script>
+<script src="js/features/loors.js"></script>
+<script src="js/features/loors-share.js"></script>
+<script src="js/features/audio-library.js"></script>
+<script src="js/features/notes.js"></script>
+<script src="js/features/notifications.js"></script>
+<script src="js/features/verification-admin.js"></script>
+<script src="js/core/stability.js"></script>
+<script src="js/app-native.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* Inicialización del sistema de verificación (usa tu cliente `db` de config.js) */
+(function () {
+  function checkAdmin() {
+    var btn = document.getElementById('menuVerifAdminBtn');
+    if (!btn || !window.VerificationAdmin) return;
+    VerificationAdmin.isAdmin().then(function (ok) {
+      btn.style.display = ok ? '' : 'none';
+    }).catch(function () { btn.style.display = 'none'; });
+  }
+  function setup() {
+    try {
+      VerificationSystem.init(db, {
+        profilesTable: 'og_profiles',
+        getUser: function () { return (typeof currentUser !== 'undefined') ? currentUser : null; },
+        fields: { username: 'username', fullName: 'display_name', avatar: 'avatar_url' }
+      });
+    } catch (err) {
+      console.error('[verification] init falló:', err);
+      return;
+    }
+    checkAdmin();
+    db.auth.onAuthStateChange(function () {
+      setTimeout(function () { checkAdmin(); VerificationSystem.refresh(); }, 0);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+})();
+</script>
+</body>
+</html>

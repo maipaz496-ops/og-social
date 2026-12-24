@@ -1,0 +1,170 @@
+/* ------------------------------------------------------------------------- */
+/* Explorar y Búsqueda (estilo Instagram)                                    */
+/* ------------------------------------------------------------------------- */
+.explore-top-bar {
+  padding: 8px 12px 10px;
+  position: sticky;
+  top: 0;
+  background: var(--bg-main);
+  z-index: 40;
+  border-bottom: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* Sin encabezado en Explorar: el buscador queda pegado arriba (respetando la muesca / barra de estado) */
+body[data-tab="explore"] .explore-top-bar {
+  top: 0;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+}
+.explore-search-input {
+  width: 100%;
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  padding: 11px 16px 11px 40px;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.explore-search-input:focus {
+  background: var(--bg-container-lowest);
+  border-color: var(--border-medium);
+}
+.explore-search-wrapper { position: relative; display: flex; align-items: center; width: 100%; }
+.explore-search-icon { position: absolute; left: 14px; width: 18px; height: 18px; color: var(--text-muted); }
+.search-categories-bar { display: none; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.search-categories-bar.active { display: flex; }
+.search-categories-bar::-webkit-scrollbar { display: none; }
+.search-cat-tab {
+  background: var(--bg-muted);
+  border: none;
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.search-cat-tab.active { background: var(--text-primary); color: var(--on-primary); }
+
+/* La grilla va de borde a borde, como en Instagram */
+.search-results-section {
+  display: none;
+  padding: 0;
+  container-type: inline-size;
+}
+.search-results-section.active { display: block; }
+
+.explore-grid, .ig-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+/* Filas de alto fijo (un cuadrado) para que los videos grandes ocupen 2 filas exactas */
+.explore-grid {
+  margin-top: 0;
+  grid-auto-flow: dense;
+  grid-auto-rows: calc((min(100vw, 470px) - 4px) / 3);
+  grid-auto-rows: calc((100cqw - 4px) / 3);
+}
+.explore-grid-item, .ig-grid-item {
+  aspect-ratio: 1 / 1;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  contain: layout style;
+  -webkit-tap-highlight-color: transparent;
+}
+.explore-grid > .explore-grid-item { aspect-ratio: auto; min-width: 0; }
+.explore-grid-item:active { opacity: 0.85; }
+
+/* Video grande: ocupa 2 filas, alterna izquierda / derecha */
+.explore-grid-item--tall { grid-row: span 2; }
+.explore-grid-item--tall-right { grid-column: 3; }
+
+.ig-grid-item {
+  padding: 8px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  border: 0.5px solid var(--border-light);
+}
+.explore-grid-item img, .ig-grid-item img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Video de la grilla: cubre todo el recuadro */
+.explore-grid-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #111;
+  pointer-events: none;
+}
+
+/* Publicaciones solo de texto */
+.explore-grid-item--text {
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+/* Degradado suave abajo para que se lea el contador */
+.explore-grid-item::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 38%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+.explore-grid-item--text::after { display: none; }
+
+.explore-grid-badge {
+  position: absolute;
+  bottom: 7px;
+  left: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  background: none;
+  padding: 0;
+  pointer-events: none;
+}
+.explore-grid-badge svg { width: 14px; height: 14px; fill: #ffffff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }
+.explore-grid-item--text .explore-grid-badge { color: var(--text-secondary); text-shadow: none; }
+.explore-grid-item--text .explore-grid-badge svg { fill: var(--text-secondary); filter: none; }
+
+/* Icono de video (reel) arriba a la derecha */
+.explore-grid-reel-icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+.explore-grid-reel-icon svg { width: 100%; height: 100%; fill: #ffffff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }

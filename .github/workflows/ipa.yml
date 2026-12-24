@@ -1,0 +1,23 @@
+name: IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ipa:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]   # chip Apple: se piden dos y sirve la que consiga máquina primero
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: ios/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OG-ipa-${{ matrix.os }}
+          path: ios/build/OG.ipa
+          if-no-files-found: error
